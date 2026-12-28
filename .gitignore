@@ -1,0 +1,59 @@
+# Local dependency & package caches (CPM source cache, vcpkg manifest installs)
+.cache/
+vcpkg_installed/
+
+# Build directories
+build/
+build-*/
+out/
+cmake-build-*/
+
+# CMake local overrides
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+install_manifest.txt
+compile_commands.json
+.ninja_deps
+.ninja_log
+build.ninja
+
+# Compiled binaries, libraries, and debug artifacts
+*.obj
+*.o
+*.pch
+*.lib
+*.a
+*.exp
+*.ilk
+*.pdb
+*.dll
+*.so
+*.dylib
+*.exe
+*.idb
+*.lastbuildstate
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDEs and editors
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj
+*.vcxproj.*
+*.user
+*.suo
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

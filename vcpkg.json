@@ -1,0 +1,8 @@
+{
+  "name": "smlib-step",
+  "version": "0.2.0",
+  "description": "STEP (ISO 10303-21 / Part 42) import/export for NVIDIA SMLib (usd-brep)",
+  "dependencies": [
+    "doctest"
+  ]
+}
