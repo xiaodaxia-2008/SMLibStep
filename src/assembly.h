@@ -21,6 +21,6 @@ struct AssemblyLink
 };
 
 /// Extracts assembly hierarchy & placement transform links from a parsed Part 21 model.
-std::vector<AssemblyLink> ExtractAssemblyLinks(const p21::Model& model);
+SMLIB_STEP_API std::vector<AssemblyLink> ExtractAssemblyLinks(const p21::Model& model);
 
 } // namespace smlib_step

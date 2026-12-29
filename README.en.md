@@ -4,7 +4,7 @@
 
 A **STEP (ISO 10303-21 / Part 42) import/export library** built on [NVIDIA SMLib (usd-brep)](https://github.com/NVIDIA-Omniverse/usd-brep), with a STEP viewer built on **Raven + VulkanSceneGraph (VSG)**.
 
-- **Library**: `smlib_step` (static library `SMLibStep`, depending on the shared `SMLib` and `SM_API` libraries)
+- **Library**: `smlib_step` (`SMLibStep`, built as a static library by default or as a shared library; depends on `SMLib` and `SM_API`)
 - **Viewer**: `SMLibStepViewer`, with a model tree, Chinese/English UI, standard views, and display options
 - **Tests**: doctest-based unit tests and STEP model regression tests
 
@@ -25,47 +25,52 @@ A **STEP (ISO 10303-21 / Part 42) import/export library** built on [NVIDIA SMLib
 
 ## Requirements
 
-- Windows x64
+- Cross-platform CMake project, currently developed mainly on Windows
 - CMake ≥ 3.20, Ninja
-- A C++17 compiler (the presets use `clang-cl`; MSVC is also supported)
+- A C++17 compiler
 - A Vulkan-capable GPU and driver to run the viewer
 
-Building the tests and viewer requires vcpkg (manifest dependencies: `doctest`, `vsg`, `raven`). The first configure fetches a pinned commit of `NVIDIA-Omniverse/usd-brep`, so GitHub access is required.
+The current presets use `clang-cl` + vcpkg on Windows (manifest dependencies: `doctest`, `vsg`, `raven`); other platforms can use their own CMake toolchain. The first configure fetches a pinned commit of `NVIDIA-Omniverse/usd-brep`, so GitHub access is required.
 
 ## Build
 
-```powershell
-# Configure (presets: relwithdebinfo / release / default)
-cmake --preset relwithdebinfo
+### Library (static / shared)
 
-# Build the library, tests, and viewer
+```powershell
+# Static library (default)
+cmake --preset relwithdebinfo
 cmake --build --preset relwithdebinfo
 
-# Run the tests
-ctest --preset relwithdebinfo --output-on-failure
+# Shared library
+cmake --preset relwithdebinfo -DBUILD_SHARED_LIBS=ON
+cmake --build --preset relwithdebinfo
 ```
 
-Build outputs:
+### Viewer
 
-- `build/bin/SMLibStepViewer.exe`
-- `build/bin/SMLib.dll`, `build/bin/SM_API.dll`
-- `build/bin/test_p21.exe`, `build/bin/test_primitives.exe`, `build/bin/test_step_models.exe`
-- `build/lib/SMLibStep.lib`
+Built by default. Run it with:
+
+```powershell
+.\build\bin\SMLibStepViewer.exe "model.stp"
+```
+
+### Tests
+
+```powershell
+ctest --preset relwithdebinfo --output-on-failure
+```
 
 Common CMake options:
 
 | Option | Default | Description |
 | --- | --- | --- |
+| `BUILD_SHARED_LIBS` | `OFF` | `OFF` builds a static library, `ON` builds a shared library |
 | `SMLIB_STEP_BUILD_TESTS` | `ON` | Build the doctest test suite |
 | `SMLIB_STEP_BUILD_VIEWER` | `ON` | Build the Raven + VSG viewer |
 | `SMLIB_STEP_PARTS_DIR` | empty | Optional local `step.parts` model directory; enables the full test when present |
 | `SMLIB_STEP_PARTS_SHARDS` | `8` | Number of parallel shards for the `step.parts` test |
 
-## Run the viewer
-
-```powershell
-.\build\bin\SMLibStepViewer.exe "model.stp"
-```
+## Viewer controls
 
 - **Toolbar**: Open STEP / Clear / Iso / Front / Top / Right / Fit / Wireframe / Grid / Theme / language toggle
 - **Mouse**: left-drag to orbit, right- or middle-drag to pan, wheel to zoom
@@ -162,7 +167,7 @@ cmake --build build
 Notes:
 
 - Set `SMLIB_STEP_BUILD_TESTS=OFF` and `SMLIB_STEP_BUILD_VIEWER=OFF` before `FetchContent_MakeAvailable`.
-- `SMLibStep` is a static library linked into the consumer executable. On Windows, `SMLib.dll` and `SM_API.dll` are generated in `<build>/bin/` and must be next to the executable or on `PATH` at runtime.
+- A static library is built by default; pass `-DBUILD_SHARED_LIBS=ON` when configuring the consumer to build a shared library instead. On Windows, `SMLibStep.dll` (shared builds), `SMLib.dll`, and `SM_API.dll` must be next to the executable or on `PATH` at runtime.
 - Call `SmApiCreateContext()` once before using the library, then obtain `SmContext*` with `SmApiGetOrCreateContext()`.
 - Using the library does not require Vulkan, `doctest`, `vsg`, or `raven`.
 

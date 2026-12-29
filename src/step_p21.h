@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include <smlib_step/smlib_step.h>
+
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -134,7 +136,7 @@ struct Model
     const Entity* Resolve(const Value& v) const;
 };
 
-Model Parse(std::string_view content, std::string* error = nullptr);
+SMLIB_STEP_API Model Parse(std::string_view content, std::string* error = nullptr);
 
 // Convenience accessors
 bool GetDouble(const std::vector<Value>& params, size_t idx, double& out);

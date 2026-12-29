@@ -94,7 +94,7 @@ target_link_libraries(SM_API PUBLIC SMLib)
 # ----------------------------------------------------------------------------
 # SMLibStep library (modular Part 21 + assembly + colors + Part 42 import/export)
 # ----------------------------------------------------------------------------
-add_library(SMLibStep STATIC
+add_library(SMLibStep
     src/tokenizer.cpp
     src/parser.cpp
     src/header.cpp
@@ -115,6 +115,11 @@ target_include_directories(SMLibStep
         "${USD_BREP_ROOT}/source/SM_API/inc"
 )
 target_compile_definitions(SMLibStep PRIVATE NOMINMAX)
+if(BUILD_SHARED_LIBS)
+    target_compile_definitions(SMLibStep PRIVATE SMLIB_STEP_EXPORTS)
+else()
+    target_compile_definitions(SMLibStep PUBLIC SMLIB_STEP_STATIC)
+endif()
 if(MSVC)
     target_compile_definitions(SMLibStep PRIVATE _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR)
     target_compile_options(SMLibStep PRIVATE /utf-8 /wd4244 /wd4305 /wd4267)

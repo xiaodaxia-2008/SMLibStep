@@ -19,6 +19,6 @@ struct ColorRGBA
 
 /// Extracts per-STEP-entity RGBA colors from STYLED_ITEM, PRESENTATION_STYLE_ASSIGNMENT,
 /// SURFACE_STYLE_*, FILL_AREA_STYLE_*, COLOUR_RGB, and DRAUGHTING_PRE_DEFINED_COLOUR.
-std::unordered_map<int64_t, ColorRGBA> ExtractStepColors(const p21::Model& model);
+SMLIB_STEP_API std::unordered_map<int64_t, ColorRGBA> ExtractStepColors(const p21::Model& model);
 
 } // namespace smlib_step

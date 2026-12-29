@@ -4,7 +4,7 @@
 
 基于 [NVIDIA SMLib (usd-brep)](https://github.com/NVIDIA-Omniverse/usd-brep) 的 **STEP（ISO 10303-21 / Part 42）导入/导出库**，附带基于 **Raven + VulkanSceneGraph (VSG)** 的 STEP 预览器。
 
-- **库**：`smlib_step`（静态库 `SMLibStep`，依赖 `SMLib`、`SM_API` 动态库）
+- **库**：`smlib_step`（`SMLibStep`，默认构建静态库，也可构建动态库；依赖 `SMLib`、`SM_API`）
 - **预览器**：`SMLibStepViewer`，支持模型树、中英文界面、标准视图和多种显示选项
 - **测试**：基于 doctest 的单元测试与 STEP 模型回归测试
 
@@ -25,47 +25,52 @@
 
 ## 环境要求
 
-- Windows x64
+- 跨平台 CMake 项目，当前主要在 Windows 上开发
 - CMake ≥ 3.20、Ninja
-- 支持 C++17 的编译器（预设使用 `clang-cl`，也支持 MSVC）
+- 支持 C++17 的编译器
 - 运行预览器需要支持 Vulkan 的显卡与驱动
 
-构建测试和预览器时需要 vcpkg（清单依赖：`doctest`、`vsg`、`raven`）。首次配置时会自动获取 `NVIDIA-Omniverse/usd-brep` 的固定提交，需要能访问 GitHub。
+当前预设为 Windows 上的 `clang-cl` + vcpkg 配置（清单依赖：`doctest`、`vsg`、`raven`），其他平台可使用自己的 CMake 工具链。首次配置时会自动获取 `NVIDIA-Omniverse/usd-brep` 的固定提交，需要能访问 GitHub。
 
 ## 构建
 
-```powershell
-# 配置（可选预设：relwithdebinfo / release / default）
-cmake --preset relwithdebinfo
+### 库（静态 / 动态）
 
-# 编译库、测试与预览器
+```powershell
+# 静态库（默认）
+cmake --preset relwithdebinfo
 cmake --build --preset relwithdebinfo
 
-# 运行测试
-ctest --preset relwithdebinfo --output-on-failure
+# 动态库
+cmake --preset relwithdebinfo -DBUILD_SHARED_LIBS=ON
+cmake --build --preset relwithdebinfo
 ```
 
-构建产物：
+### 预览器
 
-- `build/bin/SMLibStepViewer.exe`
-- `build/bin/SMLib.dll`、`build/bin/SM_API.dll`
-- `build/bin/test_p21.exe`、`build/bin/test_primitives.exe`、`build/bin/test_step_models.exe`
-- `build/lib/SMLibStep.lib`
+默认随项目一起构建，运行：
+
+```powershell
+.\build\bin\SMLibStepViewer.exe "model.stp"
+```
+
+### 测试
+
+```powershell
+ctest --preset relwithdebinfo --output-on-failure
+```
 
 常用 CMake 选项：
 
 | 选项 | 默认值 | 说明 |
 | --- | --- | --- |
+| `BUILD_SHARED_LIBS` | `OFF` | `OFF` 构建静态库，`ON` 构建动态库 |
 | `SMLIB_STEP_BUILD_TESTS` | `ON` | 构建 doctest 测试 |
 | `SMLIB_STEP_BUILD_VIEWER` | `ON` | 构建 Raven + VSG 预览器 |
 | `SMLIB_STEP_PARTS_DIR` | 空 | 可选的本地 `step.parts` 模型目录，存在时启用全量测试 |
 | `SMLIB_STEP_PARTS_SHARDS` | `8` | `step.parts` 测试的并行分片数 |
 
-## 运行预览器
-
-```powershell
-.\build\bin\SMLibStepViewer.exe "model.stp"
-```
+## 预览器操作
 
 - **工具栏**：打开 STEP / 清空 / 等轴测 / 前视 / 顶视 / 右视 / 适配 / 线框 / 网格 / 主题 / 语言切换
 - **鼠标**：左键拖动旋转，右键或中键拖动平移，滚轮缩放
@@ -162,7 +167,7 @@ cmake --build build
 注意事项：
 
 - 必须在 `FetchContent_MakeAvailable` 之前设置 `SMLIB_STEP_BUILD_TESTS=OFF` 和 `SMLIB_STEP_BUILD_VIEWER=OFF`。
-- `SMLibStep` 是静态库，链接进调用方可执行文件；Windows 下 `SMLib.dll` 和 `SM_API.dll` 会生成到构建目录的 `bin/`，运行时需与可执行文件同目录或在 `PATH` 中。
+- 默认构建静态库；如需动态库，在调用方配置时加上 `-DBUILD_SHARED_LIBS=ON`。在 Windows 上，动态库 `SMLibStep.dll`、`SMLib.dll`、`SM_API.dll` 运行时需与可执行文件同目录或在 `PATH` 中。
 - 使用库前先调用一次 `SmApiCreateContext()`，再通过 `SmApiGetOrCreateContext()` 获取 `SmContext*`。
 - 单独使用库不需要 Vulkan，也不需要 `doctest`、`vsg`、`raven`。
 

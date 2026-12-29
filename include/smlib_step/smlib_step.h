@@ -12,6 +12,22 @@ class SmBrep;
 class SmContext;
 class SmCurve;
 
+#if defined(_WIN32) || defined(__CYGWIN__)
+#  if defined(SMLIB_STEP_EXPORTS)
+#    define SMLIB_STEP_API __declspec(dllexport)
+#  elif defined(SMLIB_STEP_STATIC)
+#    define SMLIB_STEP_API
+#  else
+#    define SMLIB_STEP_API __declspec(dllimport)
+#  endif
+#else
+#  if defined(SMLIB_STEP_EXPORTS)
+#    define SMLIB_STEP_API __attribute__((visibility("default")))
+#  else
+#    define SMLIB_STEP_API
+#  endif
+#endif
+
 namespace smlib_step
 {
 
@@ -106,22 +122,22 @@ struct ExportResult
 
 /// Import one or more SmBrep bodies from a STEP (ISO 10303-21) string view.
 /// Uses SmApiGetOrCreateContext() when context is nullptr.
-ImportResult ReadStepString(std::string_view content,
+SMLIB_STEP_API ImportResult ReadStepString(std::string_view content,
                             const ImportOptions& opts = {},
                             SmContext* context = nullptr);
 
 /// Import one or more SmBrep bodies from a STEP file path.
-ImportResult ReadStepFile(const std::filesystem::path& path,
+SMLIB_STEP_API ImportResult ReadStepFile(const std::filesystem::path& path,
                           const ImportOptions& opts = {},
                           SmContext* context = nullptr);
 
 /// Export a single SmBrep to a STEP (ISO 10303-21 AP214/AP242) string.
-ExportResult WriteStepString(const SmBrep* brep,
+SMLIB_STEP_API ExportResult WriteStepString(const SmBrep* brep,
                              const ExportOptions& opts = {},
                              SmContext* context = nullptr);
 
 /// Export a single SmBrep to a STEP file path.
-ExportResult WriteStepFile(const SmBrep* brep,
+SMLIB_STEP_API ExportResult WriteStepFile(const SmBrep* brep,
                            const std::filesystem::path& path,
                            const ExportOptions& opts = {},
                            SmContext* context = nullptr);
