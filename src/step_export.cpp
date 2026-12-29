@@ -786,6 +786,7 @@ ExportResult WriteStepString(const SmBrep* brep,
                 if (fd.m_lSurface >= surfIds.size() || surfIds[fd.m_lSurface] < 0)
                     continue;
 
+                bool sameSense = (fud.m_bOrientation != FALSE);
                 std::vector<int> boundIds;
                 for (ULONG l = 0; l < fd.m_lNumLoops; ++l)
                 {
@@ -793,9 +794,9 @@ ExportResult WriteStepString(const SmBrep* brep,
                     if (lp < 0)
                         continue;
                     if (l == 0)
-                        boundIds.push_back(w.Emit("FACE_OUTER_BOUND('',#" + std::to_string(lp) + ",.T.)"));
+                        boundIds.push_back(w.Emit("FACE_OUTER_BOUND('',#" + std::to_string(lp) + "," + StepBool(sameSense) + ")"));
                     else
-                        boundIds.push_back(w.Emit("FACE_BOUND('',#" + std::to_string(lp) + ",.T.)"));
+                        boundIds.push_back(w.Emit("FACE_BOUND('',#" + std::to_string(lp) + "," + StepBool(sameSense) + ")"));
                 }
                 if (boundIds.empty())
                     continue;
@@ -808,7 +809,6 @@ ExportResult WriteStepString(const SmBrep* brep,
                 }
                 bList += ")";
 
-                bool sameSense = (fud.m_bOrientation != FALSE);
                 faceIds.push_back(w.Emit("ADVANCED_FACE(''," + bList + ",#" +
                                          std::to_string(surfIds[fd.m_lSurface]) + "," +
                                          StepBool(sameSense) + ")"));

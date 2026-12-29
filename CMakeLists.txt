@@ -16,14 +16,19 @@ project(SMLibStep VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Output all build artifacts to standard bin/ and lib/ directories
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+
 include(GNUInstallDirs)
 include(CMake/CPM.cmake)
 
 option(SMLIB_STEP_BUILD_TESTS "Build SMLibStep doctest suite and fetch step.parts models" ON)
+option(SMLIB_STEP_BUILD_VIEWER "Build simple STEP preview app using Raven and VSG" ON)
 
 # ----------------------------------------------------------------------------
-# Fetch usd-brep via CPM (cached in CPM_SOURCE_CACHE; only SMLib and SM_API are built)
-# Pass -DCPM_usd_brep_SOURCE=E:/AppSource/usd-brep to reuse local checkout.
+# Fetch usd-brep via CPM (only SMLib and SM_API are built)
 # ----------------------------------------------------------------------------
 CPMAddPackage(
     NAME usd_brep
@@ -181,9 +186,11 @@ if(SMLIB_STEP_BUILD_TESTS)
     target_include_directories(test_p21 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
     smlib_step_add_test(test_primitives tests/test_primitives.cpp)
 
+    set(SMLIB_STEP_MODELS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../step-models" CACHE PATH
+        "Directory containing local STEP regression models")
     smlib_step_add_test(test_step_models tests/test_step_models.cpp)
     target_compile_definitions(test_step_models PRIVATE
-        STEP_MODELS_DIR="E:/AppSource/step-models"
+        STEP_MODELS_DIR="${SMLIB_STEP_MODELS_DIR}"
     )
 
     set(SMLIB_STEP_PARTS_DIR "" CACHE PATH "Optional path to local step.parts repository")
@@ -212,4 +219,11 @@ if(SMLIB_STEP_BUILD_TESTS)
     else()
         message(STATUS "Skipping step.parts tests (set SMLIB_STEP_PARTS_DIR to an existing directory to enable)")
     endif()
+endif()
+
+# ----------------------------------------------------------------------------
+# Simple STEP preview app (Raven + VulkanSceneGraph)
+# ----------------------------------------------------------------------------
+if(SMLIB_STEP_BUILD_VIEWER)
+    add_subdirectory(viewer)
 endif()

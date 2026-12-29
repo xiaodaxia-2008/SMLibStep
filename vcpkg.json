@@ -3,6 +3,9 @@
   "version": "0.2.0",
   "description": "STEP (ISO 10303-21 / Part 42) import/export for NVIDIA SMLib (usd-brep)",
   "dependencies": [
-    "doctest"
-  ]
+    "doctest",
+    "vsg",
+    "raven"
+  ],
+  "builtin-baseline": "0f00916d00a6301c39a22fc9ec09319629326fcd"
 }

@@ -32,30 +32,10 @@ double SiPrefixScale(const std::string& prefix)
 
 void ExtractUnits(Model& model)
 {
-    for (int64_t id : model.entity_order)
-    {
-        const Entity* ent = model.Find(id);
-        if (!ent)
-            continue;
-        const auto* si = ent->FindRecord("SI_UNIT");
-        const auto* conv = ent->FindRecord("CONVERSION_BASED_UNIT");
-        if (si && si->params.size() >= 3 && si->params[2].IsEnum())
-        {
-            const std::string& name = si->params[2].text;
-            const std::string prefix = si->params[1].IsEnum() ? si->params[1].text : "";
-            if (name == "METRE" && !conv)
-            {
-                const double meters = SiPrefixScale(prefix);
-                model.units.length_to_mm = meters * 1000.0;
-                model.units.length_name = prefix.empty() ? "m"
-                                                         : (prefix == "MILLI" ? "mm" : prefix + "_m");
-            }
-            else if (name == "RADIAN" && !conv)
-            {
-                model.units.angle_to_rad = 1.0;
-                model.units.angle_name = "rad";
-            }
-        }
+    auto apply_unit_entity = [&](const Entity& ent, bool& has_len, bool& has_ang,
+                                 bool& len_is_conv, bool& ang_is_conv) {
+        const auto* si = ent.FindRecord("SI_UNIT");
+        const auto* conv = ent.FindRecord("CONVERSION_BASED_UNIT");
         if (conv && !conv->params.empty() && conv->params[0].IsStr())
         {
             const std::string uname = ToUpperAscii(conv->params[0].text);
@@ -63,17 +43,88 @@ void ExtractUnits(Model& model)
             {
                 model.units.length_to_mm = 25.4;
                 model.units.length_name = "in";
+                has_len = true;
+                len_is_conv = true;
             }
             else if (uname == "FOOT")
             {
                 model.units.length_to_mm = 304.8;
                 model.units.length_name = "ft";
+                has_len = true;
+                len_is_conv = true;
             }
             else if (uname == "DEGREE")
             {
                 model.units.angle_to_rad = kPi / 180.0;
                 model.units.angle_name = "deg";
+                has_ang = true;
+                ang_is_conv = true;
             }
+        }
+        if (si && si->params.size() >= 2 && !conv)
+        {
+            // Complex entity: SI_UNIT(prefix, name) -> 2 params
+            // Simple entity:  SI_UNIT(dimensions, prefix, name) -> 3 params
+            const size_t prefix_idx = (si->params.size() >= 3) ? 1 : 0;
+            const size_t name_idx = prefix_idx + 1;
+            if (si->params[name_idx].IsEnum())
+            {
+                const std::string& name = si->params[name_idx].text;
+                const std::string prefix = si->params[prefix_idx].IsEnum() ? si->params[prefix_idx].text : "";
+                if (name == "METRE" && !len_is_conv)
+                {
+                    const double meters = SiPrefixScale(prefix);
+                    model.units.length_to_mm = meters * 1000.0;
+                    model.units.length_name = prefix.empty() ? "m"
+                                                             : (prefix == "MILLI" ? "mm" : prefix + "_m");
+                    has_len = true;
+                }
+                else if (name == "RADIAN" && !ang_is_conv)
+                {
+                    model.units.angle_to_rad = 1.0;
+                    model.units.angle_name = "rad";
+                    has_ang = true;
+                }
+            }
+        }
+    };
+
+    bool has_len = false, has_ang = false;
+    bool len_is_conv = false, ang_is_conv = false;
+
+    // 1. Prefer the active units explicitly assigned in GLOBAL_UNIT_ASSIGNED_CONTEXT
+    for (int64_t id : model.entity_order)
+    {
+        const Entity* ent = model.Find(id);
+        if (!ent)
+            continue;
+        const auto* guac = ent->FindRecord("GLOBAL_UNIT_ASSIGNED_CONTEXT");
+        if (!guac)
+            continue;
+        const auto* unit_refs = GetList(guac->params, 0);
+        if (!unit_refs)
+            continue;
+        for (const auto& uref : *unit_refs)
+        {
+            if (!uref.IsRef())
+                continue;
+            if (const Entity* uent = model.Find(uref.ref))
+                apply_unit_entity(*uent, has_len, has_ang, len_is_conv, ang_is_conv);
+        }
+    }
+
+    // 2. Fallback scan if GLOBAL_UNIT_ASSIGNED_CONTEXT didn't provide length or angle
+    if (!has_len || !has_ang)
+    {
+        for (int64_t id : model.entity_order)
+        {
+            const Entity* ent = model.Find(id);
+            if (!ent)
+                continue;
+            bool dummy_l = has_len, dummy_a = has_ang;
+            apply_unit_entity(*ent, dummy_l, dummy_a, len_is_conv, ang_is_conv);
+            has_len = dummy_l;
+            has_ang = dummy_a;
         }
     }
 }
